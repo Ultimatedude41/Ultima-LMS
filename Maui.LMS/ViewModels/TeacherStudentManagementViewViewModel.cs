@@ -26,24 +26,28 @@ namespace Maui.LMS.ViewModels
 			var studentToDelete = student as Student;
 			if (studentToDelete != null)
 			{
-				// Remove student from all courses
-				foreach (var course in CourseServiceProxy.Current.Courses)
+				// Remove the student, and all of their submissions, from every course, then save each
+				// course that changed. (Matched by Id: courses loaded from the API hold their own copies.)
+				// ToList: saving replaces the cached course, so don't loop over the live list.
+				foreach (var course in CourseServiceProxy.Current.Courses.ToList())
 				{
-					course.Students.Remove(studentToDelete);
+					bool changed = course.Students.RemoveAll(s => s.Id == studentToDelete.Id) > 0;
+
+					foreach (var assignment in course.Assignments)
+					{
+						if (assignment.Submissions.RemoveAll(s => s.StudentId == studentToDelete.Id) > 0)
+						{
+							changed = true;
+						}
+					}
+
+					if (changed)
+					{
+						CourseServiceProxy.Current.AddOrUpdate(course);
+					}
 				}
 
-				// Remove all submissions for this student
-				var submissionsToRemove = SubmitServiceProxy.Current.Submissions
-					.Where(s => s.StudentId == studentToDelete.Id)
-					.ToList();
-
-				foreach (var submission in submissionsToRemove)
-				{
-					SubmitServiceProxy.Current.Submissions.Remove(submission);
-					var assignment = AssignmentServiceProxy.Current.Assignments
-						.FirstOrDefault(a => a.Id == submission.AssignmentId);
-					assignment?.Submissions.Remove(submission);
-				}
+				SubmitServiceProxy.Current.Submissions.RemoveAll(s => s.StudentId == studentToDelete.Id);
 
 				// Delete through service proxy which calls API
 				StudentServiceProxy.Current.Delete(studentToDelete);

@@ -43,12 +43,12 @@ namespace Library.LMS.Services
 			}
 		}
 
-				private AGroupServiceProxy()
-				{
-					// Get assignments from AssignmentServiceProxy
-					var assignments = AssignmentServiceProxy.Current.Assignments;
+		private AGroupServiceProxy()
+		{
+			// Get assignments from AssignmentServiceProxy
+			var assignments = AssignmentServiceProxy.Current.Assignments;
 
-					agroups = new List<AGroup>
+			agroups = new List<AGroup>
 			{
 				new AGroup
 				{
@@ -77,21 +77,21 @@ namespace Library.LMS.Services
 					Name = "Mini Codes",
 					Weight = 0.20,  // 20%
                     Assignments = new List<Assignment> { assignments[3] }
-                },
+				},
 								new AGroup
 				{
 					Id = 5,
 					Name = "Reports",
 					Weight = 0.40,  // 40%
                     Assignments = new List<Assignment> { assignments[4] }
-                },
+				},
 								new AGroup
 				{
 					Id = 6,
 					Name = "Listening Comprehension",
 					Weight = 0.30,  // 30%
                     Assignments = new List<Assignment> { assignments[5] }
-                },
+				},
 								new AGroup
 				{
 					Id = 7,
@@ -126,11 +126,11 @@ namespace Library.LMS.Services
 		{
 			get
 			{
-				if (AGroups.Any())
-				{
-					return AGroups.Select(g => g.Id).Max() + 1;
-				}
-				return 1;
+				// Ids stay unique across every course: this list plus the groups the loaded courses
+				// already hold (this list starts over each launch, the saved courses keep their Ids)
+				var ids = AGroups.Select(g => g.Id)
+					.Concat(CourseServiceProxy.Current.Courses.SelectMany(c => c.AGroups ?? new List<AGroup>()).Select(g => g.Id));
+				return ids.DefaultIfEmpty(0).Max() + 1;
 			}
 		}
 	}

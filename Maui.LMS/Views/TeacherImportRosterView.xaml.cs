@@ -75,11 +75,13 @@ public partial class TeacherImportRosterView : ContentPage
 						Name = name,
 						Classification = classification
 					};
-					StudentServiceProxy.Current.AddOrUpdate(existingStudent);
+					// Save student via StudentServiceProxy to obtain server-canonical instance
+					existingStudent = StudentServiceProxy.Current.AddOrUpdate(existingStudent) ?? existingStudent;
 				}
 
-				// Check if student is already in this course (idempotent)
-				if (!currentCourse.Students.Contains(existingStudent))
+				// Check if student is already in this course (idempotent). Compare by Id, not by object:
+				// the course's students loaded from the API are separate instances from the student list's.
+				if (!currentCourse.Students.Any(cs => cs.Id == existingStudent.Id))
 				{
 					currentCourse.Students.Add(existingStudent);
 					addedCount++;
@@ -91,6 +93,16 @@ public partial class TeacherImportRosterView : ContentPage
 			}
 
 			ResultLabel.Text = $"Import complete!\nAdded: {addedCount} students\nSkipped: {skippedCount} (already enrolled)";
+
+			// Persist roster changes to server
+			try
+			{
+				CourseServiceProxy.Current.AddOrUpdate(currentCourse);
+			}
+			catch
+			{
+				// ignore failures; import already updated local state
+			}
 		}
 		catch (Exception ex)
 		{

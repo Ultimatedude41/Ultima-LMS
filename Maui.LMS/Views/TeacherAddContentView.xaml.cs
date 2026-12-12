@@ -79,7 +79,8 @@ public partial class TeacherAddContentView : ContentPage
 
 	private void OnAddContentClicked(object sender, EventArgs e)
 	{
-		var module = ModuleServiceProxy.Current.Modules.FirstOrDefault(m => m.Id == ModuleId);
+		var course = viewModel.CurrentCourse;
+		var module = course?.Modules.FirstOrDefault(m => m.Id == ModuleId);
 		if (module == null) return;
 
 		ContentPlus newContent = null;
@@ -126,6 +127,7 @@ public partial class TeacherAddContentView : ContentPage
 		{
 			newContent.Id = viewModel.NextContentKey;
 			module.Content.Add(newContent);
+			CourseServiceProxy.Current.AddOrUpdate(course);
 		}
 
 		Shell.Current.GoToAsync($"//TeacherManageModuleContent?courseId={CourseId}&moduleId={ModuleId}");

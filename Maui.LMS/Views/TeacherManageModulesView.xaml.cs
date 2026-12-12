@@ -66,17 +66,13 @@ public partial class TeacherManageModulesView : ContentPage
 
 	private void OnAddModuleClicked(object sender, EventArgs e)
 	{
-		// Create new module directly
-		var newModule = new Module();
-
-		// Add to service
-		ModuleServiceProxy.Current.Add(newModule);
-
-		// Add to course
 		var course = CourseServiceProxy.Current.Courses.FirstOrDefault(c => c.Id == CourseId);
 		if (course != null)
 		{
+			// module Ids only need to be unique inside their course
+			var newModule = new Module { Id = course.Modules.Select(m => m.Id).DefaultIfEmpty(0).Max() + 1 };
 			course.Modules.Add(newModule);
+			CourseServiceProxy.Current.AddOrUpdate(course);
 		}
 
 		// Refresh the list

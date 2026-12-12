@@ -1,4 +1,5 @@
-﻿using API.CLI.Database;
+﻿using System.Linq;
+using API.CLI.Database;
 using CLI.LMS.Model;
 
 namespace API.CLI.Enterprise
@@ -14,7 +15,16 @@ namespace API.CLI.Enterprise
 			var student = FakeDatabase.Current.StudentDatas.FirstOrDefault(s => s.Id == id);
 			if (student != null)
 			{
+				// Remove from student list
 				FakeDatabase.Current.StudentDatas.Remove(student);
+				// Also remove student from any course rosters to avoid ghost references
+				foreach (var course in FakeDatabase.Current.CourseDatas)
+				{
+					if (course?.Students != null && course.Students.Any())
+					{
+						course.Students.RemoveAll(s => s.Id == id);
+					}
+				}
 			}
 			return student;
 		}
@@ -26,6 +36,7 @@ namespace API.CLI.Enterprise
 			{
 				var index = FakeDatabase.Current.StudentDatas.IndexOf(existing);
 				FakeDatabase.Current.StudentDatas.RemoveAt(index);
+				// insert the updated student instance (canonical)
 				FakeDatabase.Current.StudentDatas.Insert(index, student);
 			}
 			else
@@ -33,6 +44,32 @@ namespace API.CLI.Enterprise
 				student.Id = NextKey;
 				FakeDatabase.Current.StudentDatas.Add(student);
 			}
+
+			// Ensure all courses reference the server-canonical student instance so changes persist
+			try
+			{
+				var canonical = FakeDatabase.Current.StudentDatas.FirstOrDefault(s => s.Id == student.Id);
+				if (canonical != null)
+				{
+					foreach (var course in FakeDatabase.Current.CourseDatas)
+					{
+						if (course?.Students == null) continue;
+						for (int i = 0; i < course.Students.Count; i++)
+						{
+							if (course.Students[i].Id == canonical.Id)
+							{
+								// replace reference so the course holds the canonical, persisted student
+								course.Students[i] = canonical;
+							}
+						}
+					}
+				}
+			}
+			catch
+			{
+				// ignore any failures syncing course references to keep student save stable
+			}
+
 			return student;
 		}
 

@@ -151,11 +151,24 @@ public partial class StudentCourseDetailView : ContentPage
 
 	private void OnUnenrollClicked(object sender, EventArgs e)
 	{
-		// Remove course from student's enrolled courses
-		currentCourse.Students.Remove(currentStudent);
+		if (currentCourse == null || currentStudent == null)
+		{
+			Shell.Current.GoToAsync($"//StudentCourses?studentId={StudentId}");
+			return;
+		}
 
-		// Remove student from course's student list
-		currentCourse.Students.Remove(currentStudent);
+		// Remove student from course's student list by Id to avoid reference mismatches
+		currentCourse.Students.RemoveAll(s => s.Id == currentStudent.Id);
+
+		// Persist change to server
+		try
+		{
+			CourseServiceProxy.Current.AddOrUpdate(currentCourse);
+		}
+		catch
+		{
+			// ignore failures - local state updated
+		}
 
 		// Go back to course list
 		Shell.Current.GoToAsync($"//StudentCourses?studentId={StudentId}");

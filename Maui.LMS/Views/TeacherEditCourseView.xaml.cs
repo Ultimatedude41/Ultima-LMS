@@ -49,6 +49,9 @@ public partial class TeacherEditCourseView : ContentPage
 			currentCourse.Section = SectionEntry.Text;
 			currentCourse.Description = DescriptionEditor.Text;
 			currentCourse.Semester = SemesterEntry.Text;
+
+			// Persist changes via API-backed proxy
+			CourseServiceProxy.Current.AddOrUpdate(currentCourse);
 		}
 
 		Shell.Current.GoToAsync("//TeacherCourseManagement");

@@ -26,8 +26,13 @@ namespace Maui.LMS.ViewModels
 			var courseToDelete = course as Course;
 			if (courseToDelete != null)
 			{
+				// clear student links locally and request server deletion via proxy
 				courseToDelete.Students.Clear();
-				CourseServiceProxy.Current.Courses.Remove(courseToDelete);
+				var result = CourseServiceProxy.Current.Delete(courseToDelete);
+				if (result == null)
+				{
+					// deletion failed on server; optionally handle error (logging, user message)
+				}
 			}
 		}
 	}

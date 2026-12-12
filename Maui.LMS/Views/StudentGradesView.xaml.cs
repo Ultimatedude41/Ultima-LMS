@@ -34,7 +34,7 @@ public partial class StudentGradesView : ContentPage
 		{
 			var groupLabel = new Label
 			{
-				Text = $"{groupGrade.GroupName} (Weight: {groupGrade.Weight * 100}%)",
+				Text = $"{groupGrade.GroupName} (Weight: {groupGrade.Weight}%)",
 				HorizontalOptions = LayoutOptions.Center,
 				FontSize = 14
 			};

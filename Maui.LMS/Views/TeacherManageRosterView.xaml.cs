@@ -14,6 +14,13 @@ public partial class TeacherManageRosterView : ContentPage
 		InitializeComponent();
 	}
 
+	private void OnSearchTextChanged(object sender, TextChangedEventArgs e)
+	{
+		if (viewModel == null) return;
+		viewModel.SearchTerm = e.NewTextValue ?? string.Empty;
+		UpdateEmptyStates();
+	}
+
 	protected override void OnNavigatedTo(NavigatedToEventArgs args)
 	{
 		base.OnNavigatedTo(args);
