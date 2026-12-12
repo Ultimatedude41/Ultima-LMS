@@ -41,11 +41,8 @@ namespace Maui.LMS.ViewModels
 			var moduleToDelete = module as Module;
 			if (moduleToDelete != null && CurrentCourse != null)
 			{
-				// Remove module from course
 				CurrentCourse.Modules.Remove(moduleToDelete);
-
-				// Remove module from service
-				ModuleServiceProxy.Current.Modules.Remove(moduleToDelete);
+				CourseServiceProxy.Current.AddOrUpdate(CurrentCourse);
 			}
 		}
 	}

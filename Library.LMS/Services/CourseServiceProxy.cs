@@ -1,29 +1,16 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using CLI.LMS.Model;
+using Library.LMS.DTO;
+using Newtonsoft.Json;
+using Library.eCommerce.Utilities;
 
 namespace Library.LMS.Services
 {
-    public class CourseServiceProxy
-    {
-		private List<Course> courses;
-
-		public List<Course> Courses
-		{
-			get
-			{
-				return courses;
-			}
-
-			set
-			{
-				if (courses != value)
-				{
-					courses = value;
-				}
-			}
-		}
+	public class CourseServiceProxy
+	{
 		private static CourseServiceProxy? instance;
 		private static object instanceLock = new object();
 
@@ -41,12 +28,33 @@ namespace Library.LMS.Services
 				return instance;
 			}
 		}
+
+		private List<Course> courses;
+		public List<Course> Courses => courses;
+
 		private CourseServiceProxy()
 		{
+			// Try to load courses from API; fall back to seeded data if API not available
+			try
+			{
+				var stringFromAPI = new WebRequestHandler().Get("/CourseData").Result;
+				if (!string.IsNullOrWhiteSpace(stringFromAPI) && !stringFromAPI.StartsWith("ERROR", StringComparison.OrdinalIgnoreCase))
+				{
+					var courseDTOs = JsonConvert.DeserializeObject<List<CourseDTO>>(stringFromAPI) ?? new List<CourseDTO>();
+					courses = courseDTOs.Select(c => c.ToModel()).ToList();
+					return;
+				}
+			}
+			catch
+			{
+				// ignore and fall back to seeded data
+			}
+
+			// Fallback seeded data (local-only) to ensure app has initial courses when API unreachable
 			var assignments = AssignmentServiceProxy.Current.Assignments;
 			var modules = ModuleServiceProxy.Current.Modules;
 			var agroups = AGroupServiceProxy.Current.AGroups;
-			var announcements = AnnouncementServiceProxy.Current.Announcements;
+
 			courses = new List<Course>
 			{
 				new Course { Id = 1, Name = "Introduction to Programming", Code = "CS101", Semester = "Spring 2026", Section = "A", Description = "Learn the basics of programming", Modules = new List<Module> { modules[0] }, Assignments = new List<Assignment> { assignments[0], assignments[3], assignments[6] }, AGroups = new List<AGroup> { agroups[0], agroups[3], agroups[6] }  },
@@ -66,23 +74,95 @@ namespace Library.LMS.Services
 				AnnouncementServiceProxy.Current.Add(welcomeAnnouncement);
 				course.Announcements.Add(welcomeAnnouncement);
 			}
-
 		}
 
-		public void Add(Course course)
+		public Course? AddOrUpdate(Course? course)
 		{
-			course.Id = NextKey;
-			Courses.Add(course);
+			if (course == null) return null;
 
-			// Add welcome announcement to new course
-			var welcomeAnnouncement = new Announcement
+			try
 			{
-				Title = $"Welcome to {course.Name}!",
-				Message = "Check this space regularly for important updates and announcements throughout the semester.",
-				PostDate = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
-			};
-			AnnouncementServiceProxy.Current.Add(welcomeAnnouncement);
-			course.Announcements.Add(welcomeAnnouncement);
+				var stringFromAPI = new WebRequestHandler().Post("/CourseData", new CourseDTO(course)).Result;
+				if (!string.IsNullOrWhiteSpace(stringFromAPI) && !stringFromAPI.StartsWith("ERROR", StringComparison.OrdinalIgnoreCase))
+				{
+					var courseFromAPI = JsonConvert.DeserializeObject<CourseDTO>(stringFromAPI)?.ToModel();
+					if (courseFromAPI != null)
+					{
+						// Sync returned students into the StudentServiceProxy cache to keep client caches consistent
+						try
+						{
+							foreach (var s in courseFromAPI.Students ?? new List<Student>())
+							{
+								StudentServiceProxy.Current.AddOrUpdate(s);
+							}
+						}
+						catch
+						{
+							// ignore sync failures
+						}
+
+						var existing = courses.FirstOrDefault(c => c.Id == courseFromAPI.Id);
+						if (existing != null)
+						{
+							var index = courses.IndexOf(existing);
+							courses.RemoveAt(index);
+							courses.Insert(index, courseFromAPI);
+						}
+						else
+						{
+							courses.Add(courseFromAPI);
+						}
+						return courseFromAPI;
+					}
+					return course;
+				}
+				else
+				{
+					// API returned error - fall back to local behavior
+					throw new InvalidOperationException("API error while adding/updating course");
+				}
+			}
+			catch
+			{
+				// If API fails, fall back to local add/update
+				var existing = courses.FirstOrDefault(c => c.Id == course.Id);
+				if (existing != null)
+				{
+					var index = courses.IndexOf(existing);
+					courses.RemoveAt(index);
+					courses.Insert(index, course);
+				}
+				else
+				{
+					course.Id = NextKey;
+					courses.Add(course);
+				}
+				return course;
+			}
+		}
+
+		public Course? Delete(Course? course)
+		{
+			if (course == null) return null;
+
+			try
+			{
+				var stringResponse = new WebRequestHandler().Delete($"/CourseData/{course.Id}").Result;
+				if (!string.IsNullOrWhiteSpace(stringResponse) && !stringResponse.StartsWith("ERROR", StringComparison.OrdinalIgnoreCase))
+				{
+					// assume success
+					courses.RemoveAll(c => c.Id == course.Id);
+					return course;
+				}
+				// API reported error - do not remove locally
+				return null;
+			}
+			catch
+			{
+				// fallback: remove locally
+				courses.Remove(course);
+				return course;
+			}
 		}
 
 		public int NextKey
@@ -96,6 +176,5 @@ namespace Library.LMS.Services
 				return 1;
 			}
 		}
-
 	}
 }

@@ -29,7 +29,7 @@ public partial class StudentGradeDetailView : ContentPage
 		FileContentLabel.Text = string.Empty;
 		FileContentLabel.IsVisible = false;
 
-		var assignment = AssignmentServiceProxy.Current.Assignments.FirstOrDefault(a => a.Id == AssignmentId);
+		var assignment = CourseServiceProxy.Current.Courses.FirstOrDefault(c => c.Id == CourseId)?.Assignments.FirstOrDefault(a => a.Id == AssignmentId);
 		currentSubmission = assignment?.Submissions.FirstOrDefault(s => s.StudentId == StudentId);
 
 		if (assignment != null)

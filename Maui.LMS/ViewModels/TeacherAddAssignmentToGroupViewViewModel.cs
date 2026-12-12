@@ -29,8 +29,13 @@ namespace Maui.LMS.ViewModels
 		{
 			get
 			{
-				return AGroupServiceProxy.Current.AGroups.FirstOrDefault(g => g.Id == groupId);
+				return CurrentCourse?.AGroups.FirstOrDefault(g => g.Id == groupId);
 			}
+		}
+
+		public void Save()
+		{
+			CourseServiceProxy.Current.AddOrUpdate(CurrentCourse);
 		}
 
 		public List<Assignment> AvailableAssignments
@@ -42,7 +47,7 @@ namespace Maui.LMS.ViewModels
 
 				// Return assignments that are not already in this group
 				return CurrentCourse.Assignments
-					.Where(a => !CurrentGroup.Assignments.Contains(a))
+					.Where(a => !CurrentGroup.Assignments.Any(g => g.Id == a.Id))
 					.ToList();
 			}
 		}

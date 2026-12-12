@@ -54,17 +54,20 @@ public partial class TeacherCopyAssignmentView : ContentPage
 		if (originalAssignment != null && viewModel.TargetCourse != null)
 		{
 			// Create copy of assignment (without submissions)
-			var newAssignment = new Assignment
-			{
-				Name = originalAssignment.Name,
-				Description = originalAssignment.Description,
-				AvailablePoints = originalAssignment.AvailablePoints,
-				DueDate = originalAssignment.DueDate
-			};
+			// a quiz stays a quiz (and keeps its question)
+			Assignment newAssignment = originalAssignment is Quiz originalQuiz
+				? new Quiz { Question = originalQuiz.Question }
+				: new Assignment();
+
+			newAssignment.Name = originalAssignment.Name;
+			newAssignment.Description = originalAssignment.Description;
+			newAssignment.AvailablePoints = originalAssignment.AvailablePoints;
+			newAssignment.DueDate = originalAssignment.DueDate;
 
 			// Add to service and target course
 			AssignmentServiceProxy.Current.Add(newAssignment);
 			viewModel.TargetCourse.Assignments.Add(newAssignment);
+			CourseServiceProxy.Current.AddOrUpdate(viewModel.TargetCourse);
 		}
 
 		// Navigate back

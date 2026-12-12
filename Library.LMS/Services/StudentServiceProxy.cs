@@ -66,6 +66,29 @@ namespace Library.LMS.Services
 				students.Add(studentFromAPI);
 			}
 
+		// Sync updated/created student into any local course caches so UI reflects latest info
+		try
+		{
+			if (studentFromAPI != null)
+			{
+				foreach (var course in CourseServiceProxy.Current.Courses)
+				{
+					if (course?.Students == null) continue;
+					for (int i = 0; i < course.Students.Count; i++)
+					{
+						if (course.Students[i].Id == studentFromAPI.Id)
+						{
+							course.Students[i] = studentFromAPI;
+						}
+					}
+				}
+			}
+		}
+		catch
+		{
+			// ignore sync failures to avoid breaking student save
+		}
+
 			return studentFromAPI ?? student;
 		}
 
@@ -73,10 +96,28 @@ namespace Library.LMS.Services
 		{
 			if (student == null) return null;
 
-			var stringResponse = new WebRequestHandler().Delete($"/StudentData/{student.Id}").Result;
-			students.Remove(student);
+		var stringResponse = new WebRequestHandler().Delete($"/StudentData/{student.Id}").Result;
 
-			return student;
+		// Remove from local student cache
+		students.RemoveAll(s => s.Id == student.Id);
+
+		// Also remove from any local course caches to avoid ghost references
+		try
+		{
+			foreach (var course in CourseServiceProxy.Current.Courses)
+			{
+				if (course?.Students != null && course.Students.Any())
+				{
+					course.Students.RemoveAll(s => s.Id == student.Id);
+				}
+			}
+		}
+		catch
+		{
+			// ignore failures while attempting to sync course caches
+		}
+
+		return student;
 		}
 	}
 }

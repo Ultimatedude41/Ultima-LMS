@@ -16,14 +16,14 @@ public partial class TeacherAddAssignmentView : ContentPage
 	protected override void OnNavigatedTo(NavigatedToEventArgs args)
 	{
 		base.OnNavigatedTo(args);
-		
+
 		TypePicker.SelectedIndex = 0;
 		NameEntry.Text = string.Empty;
 		DescriptionEditor.Text = string.Empty;
 		QuestionEditor.Text = string.Empty;
 		PointsEntry.Text = string.Empty;
 		DueDateEntry.Text = string.Empty;
-		
+
 		DescriptionSection.IsVisible = true;
 		QuestionSection.IsVisible = false;
 	}
@@ -33,7 +33,7 @@ public partial class TeacherAddAssignmentView : ContentPage
 		// Hide all sections first
 		DescriptionSection.IsVisible = false;
 		QuestionSection.IsVisible = false;
-		
+
 		// Show relevant section based on selection
 		switch (TypePicker.SelectedIndex)
 		{
@@ -50,8 +50,8 @@ public partial class TeacherAddAssignmentView : ContentPage
 	{
 		// Validate common input
 		if (string.IsNullOrWhiteSpace(NameEntry.Text) ||
-		    string.IsNullOrWhiteSpace(PointsEntry.Text) ||
-		    string.IsNullOrWhiteSpace(DueDateEntry.Text))
+			string.IsNullOrWhiteSpace(PointsEntry.Text) ||
+			string.IsNullOrWhiteSpace(DueDateEntry.Text))
 		{
 			return;
 		}
@@ -75,7 +75,7 @@ public partial class TeacherAddAssignmentView : ContentPage
 				{
 					return;
 				}
-				
+
 				newAssignment = new Assignment
 				{
 					Name = NameEntry.Text,
@@ -90,7 +90,7 @@ public partial class TeacherAddAssignmentView : ContentPage
 				{
 					return;
 				}
-				
+
 				newAssignment = new Quiz
 				{
 					Name = NameEntry.Text,
@@ -112,6 +112,7 @@ public partial class TeacherAddAssignmentView : ContentPage
 			if (course != null)
 			{
 				course.Assignments.Add(newAssignment);
+				CourseServiceProxy.Current.AddOrUpdate(course);
 			}
 		}
 

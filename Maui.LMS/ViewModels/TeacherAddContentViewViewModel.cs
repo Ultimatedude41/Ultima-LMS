@@ -27,7 +27,8 @@ namespace Maui.LMS.ViewModels
 		{
 			get
 			{
-				return ModuleServiceProxy.Current.NextContentKey;
+				// content Ids only need to be unique inside their course
+				return (CurrentCourse?.Modules.SelectMany(m => m.Content).Select(c => c.Id).DefaultIfEmpty(0).Max() ?? 0) + 1;
 			}
 		}
 

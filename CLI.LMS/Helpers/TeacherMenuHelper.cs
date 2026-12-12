@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Linq;
 using CLI.LMS.Model;
-using CLI.LMS.Model.Plus;
-using Library.LMS.Model;
 using Library.LMS.Services;
 
 namespace MyApp
@@ -75,7 +73,7 @@ namespace MyApp
 				Section = section
 			};
 
-			CourseServiceProxy.Current.Add(course);
+			CourseServiceProxy.Current.AddOrUpdate(course);
 			Console.WriteLine(course);
 		}
 
@@ -1309,7 +1307,7 @@ namespace MyApp
 								ModuleServiceProxy.Current.Modules.Remove(module);
 							}
 
-							CourseServiceProxy.Current.Courses.Remove(courseToDelete);
+							CourseServiceProxy.Current.Delete(courseToDelete);
 
 							Console.WriteLine($"Successfully deleted course '{courseToDelete.Name}'.");
 							Console.WriteLine($"Unenrolled {enrolledCount} student(s), deleted {assignmentCount} assignment(s) and {moduleCount} module(s).");
@@ -1379,7 +1377,7 @@ namespace MyApp
 						var copiedCourse = DeepCopyCourse(courseToCopy, newCode, newName, newSemester, newSection);
 
 						// Add to master list
-						CourseServiceProxy.Current.Add(copiedCourse);
+						CourseServiceProxy.Current.AddOrUpdate(copiedCourse);
 
 						Console.WriteLine($"Successfully copied course: {copiedCourse.Name} [{copiedCourse.Code}]");
 						Console.WriteLine($"Copied {copiedCourse.Modules.Count} module(s), {copiedCourse.Assignments.Count} assignment(s), and {copiedCourse.AGroups.Count} assignment group(s).");
