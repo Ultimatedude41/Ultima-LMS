@@ -30,6 +30,9 @@ public partial class StudentSubmitView : ContentPage
 		SubmissionEditor.Text = viewModel.ExistingSubmissionContent;
 		FilePathEntry.Text = string.Empty;
 		FilePathEntry.Text = viewModel.ExistingFilePath;
+
+		CommentEditor.Text = string.Empty;
+		RefreshComments();
 	}
 
 	private async void OnBrowseFileClicked(object sender, EventArgs e)
@@ -45,6 +48,40 @@ public partial class StudentSubmitView : ContentPage
 	{
 		viewModel.SubmitAssignment(SubmissionEditor.Text, FilePathEntry.Text);
 		Shell.Current.GoToAsync($"//StudentAssignments?studentId={StudentId}&courseId={CourseId}");
+	}
+
+	private void RefreshComments()
+	{
+		CommentsContainer.Clear();
+
+		var comments = viewModel.Comments;
+		if (comments.Count == 0)
+		{
+			CommentsContainer.Add(new Label { Text = "No comments yet.", TextColor = Colors.Gray });
+			return;
+		}
+
+		foreach (var comment in comments)
+		{
+			bool fromInstructor = comment.AuthorRole == "Instructor";
+
+			CommentsContainer.Add(new Label
+			{
+				Text = $"{(fromInstructor ? "Instructor" : "You")} - {comment.Date}",
+				FontSize = 12,
+				FontAttributes = FontAttributes.Bold,
+				TextColor = fromInstructor ? Colors.SteelBlue : Colors.Gray,
+				Margin = new Thickness(0, 8, 0, 0)
+			});
+			CommentsContainer.Add(new Label { Text = comment.Text });
+		}
+	}
+
+	private void OnSendCommentClicked(object sender, EventArgs e)
+	{
+		viewModel.AddComment(CommentEditor.Text);
+		CommentEditor.Text = string.Empty;
+		RefreshComments();
 	}
 
 	private void GoBackClicked(object sender, EventArgs e)

@@ -17,11 +17,13 @@
 								<ColumnDefinition Width="Auto"/>
 								<ColumnDefinition Width="Auto"/>
 								<ColumnDefinition Width="Auto"/>
+								<ColumnDefinition Width="Auto"/>
 							</Grid.ColumnDefinitions>
 							<Label Grid.Column="0" Text="{Binding .}" VerticalOptions="Center" HorizontalOptions="Start"/>
 							<Button Grid.Column="1" Text="Grade" Clicked="OnGradeClicked" CommandParameter="{Binding}" VerticalOptions="Center" HorizontalOptions="End"/>
-							<Button Grid.Column="2" Text="Edit" Clicked="OnEditClicked" CommandParameter="{Binding}" VerticalOptions="Center" HorizontalOptions="End"/>
-							<Button Grid.Column="3" Text="Delete" Clicked="OnDeleteClicked" CommandParameter="{Binding}" VerticalOptions="Center" HorizontalOptions="End"/>
+							<Button Grid.Column="2" Text="Comments" Clicked="OnCommentsClicked" CommandParameter="{Binding}" VerticalOptions="Center" HorizontalOptions="End"/>
+							<Button Grid.Column="3" Text="Edit" Clicked="OnEditClicked" CommandParameter="{Binding}" VerticalOptions="Center" HorizontalOptions="End"/>
+							<Button Grid.Column="4" Text="Delete" Clicked="OnDeleteClicked" CommandParameter="{Binding}" VerticalOptions="Center" HorizontalOptions="End"/>
 						</Grid>
 					</ViewCell>
 				</DataTemplate>

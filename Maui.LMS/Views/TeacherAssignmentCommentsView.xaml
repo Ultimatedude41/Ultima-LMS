@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Maui.LMS.Views.TeacherAssignmentCommentsView"
+             Title="TeacherAssignmentCommentsView">
+	<ScrollView>
+		<VerticalStackLayout>
+			<Label x:Name="AssignmentNameLabel" VerticalOptions="Center" HorizontalOptions="Center" FontSize="18"/>
+			<Label Text="Choose a student to see or start a conversation." VerticalOptions="Center" HorizontalOptions="Center" FontSize="12" TextColor="Gray"/>
+			<Picker x:Name="CommentStudentPicker" Title="Choose a student" SelectedIndexChanged="OnCommentStudentChanged"/>
+			<VerticalStackLayout x:Name="CommentsContainer"/>
+			<Editor x:Name="ReplyEditor" Placeholder="Write a reply" HeightRequest="80" IsVisible="False"/>
+			<Button x:Name="SendReplyButton" Text="Send Reply" Clicked="OnSendReplyClicked" IsVisible="False"/>
+			<Button Text="Go Back" Clicked="GoBackClicked"/>
+		</VerticalStackLayout>
+	</ScrollView>
+</ContentPage>

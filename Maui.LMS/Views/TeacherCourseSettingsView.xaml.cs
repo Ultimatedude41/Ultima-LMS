@@ -30,6 +30,15 @@ public partial class TeacherCourseSettingsView : ContentPage
 			BGradeEntry.Text = currentCourse.GradeRangeB.ToString();
 			CGradeEntry.Text = currentCourse.GradeRangeC.ToString();
 			DGradeEntry.Text = currentCourse.GradeRangeD.ToString();
+
+			// Load semester dates
+			SemesterNameLabel.Text = $"Semester: {currentCourse.Semester}";
+			SemesterDatesSwitch.IsToggled = currentCourse.SemesterStart.HasValue && currentCourse.SemesterEnd.HasValue;
+			SemesterStartPicker.Date = currentCourse.SemesterStart ?? DateTime.Today;
+			SemesterEndPicker.Date = currentCourse.SemesterEnd ?? DateTime.Today.AddMonths(4);
+			SemesterStartPicker.IsEnabled = SemesterDatesSwitch.IsToggled;
+			SemesterEndPicker.IsEnabled = SemesterDatesSwitch.IsToggled;
+			SemesterErrorLabel.IsVisible = false;
 		}
 	}
 
@@ -54,17 +63,38 @@ public partial class TeacherCourseSettingsView : ContentPage
 			return;
 		}
 
+		// Semester dates are optional; when set, the stop date can't be before the start date
+		var semesterStart = SemesterStartPicker.Date;
+		var semesterEnd = SemesterEndPicker.Date;
+		if (SemesterDatesSwitch.IsToggled && semesterEnd < semesterStart)
+		{
+			SemesterErrorLabel.Text = "The stop date can't be before the start date.";
+			SemesterErrorLabel.IsVisible = true;
+			return;
+		}
+		SemesterErrorLabel.IsVisible = false;
+
 		// Save grade ranges
 		currentCourse.GradeRangeA = aGrade;
 		currentCourse.GradeRangeB = bGrade;
 		currentCourse.GradeRangeC = cGrade;
 		currentCourse.GradeRangeD = dGrade;
 
+		// Save semester dates (cleared when the switch is off)
+		currentCourse.SemesterStart = SemesterDatesSwitch.IsToggled ? semesterStart : null;
+		currentCourse.SemesterEnd = SemesterDatesSwitch.IsToggled ? semesterEnd : null;
+
 		// Persist settings via API-backed proxy
 		CourseServiceProxy.Current.AddOrUpdate(currentCourse);
 
 		// Navigate back
 		Shell.Current.GoToAsync($"//TeacherCourseDetail?courseId={CourseId}");
+	}
+
+	private void OnSemesterDatesToggled(object sender, ToggledEventArgs e)
+	{
+		SemesterStartPicker.IsEnabled = e.Value;
+		SemesterEndPicker.IsEnabled = e.Value;
 	}
 
 	private void OnResetToDefaultsClicked(object sender, EventArgs e)

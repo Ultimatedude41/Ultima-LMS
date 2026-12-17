@@ -54,6 +54,14 @@ public partial class TeacherManageAssignmentsView : ContentPage
 		Shell.Current.GoToAsync($"//TeacherGradeSubmissions?courseId={CourseId}&assignmentId={assignmentId}");
 	}
 
+	private void OnCommentsClicked(object sender, EventArgs e)
+	{
+		var button = sender as Button;
+		var assignmentId = viewModel.GetAssignmentId(button.CommandParameter);
+
+		Shell.Current.GoToAsync($"//TeacherAssignmentComments?courseId={CourseId}&assignmentId={assignmentId}");
+	}
+
 	private void OnEditClicked(object sender, EventArgs e)
 	{
 		var button = sender as Button;

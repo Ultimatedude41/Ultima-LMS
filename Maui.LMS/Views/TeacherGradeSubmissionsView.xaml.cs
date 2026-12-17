@@ -114,6 +114,14 @@ public partial class TeacherGradeSubmissionsView : ContentPage
 				HorizontalOptions = LayoutOptions.Start
 			};
 
+			var resubmittedLabel = new Label
+			{
+				Text = "Resubmitted after grading - please review and regrade.",
+				TextColor = Colors.OrangeRed,
+				HorizontalOptions = LayoutOptions.Start,
+				IsVisible = submission.NeedsRegrade
+			};
+
 			var gradeLabel = new Label
 			{
 				Text = "Grade (out of " + viewModel.CurrentAssignment.AvailablePoints + "):",
@@ -155,7 +163,9 @@ public partial class TeacherGradeSubmissionsView : ContentPage
 				{
 					liveSubmission.Grade = grade;
 					liveSubmission.Comment = commentEditor.Text;
+					liveSubmission.NeedsRegrade = false;
 					viewModel.Save();
+					resubmittedLabel.IsVisible = false;
 				}
 			};
 
@@ -167,6 +177,7 @@ public partial class TeacherGradeSubmissionsView : ContentPage
 			};
 
 			SubmissionsContainer.Add(dateLabel);
+			SubmissionsContainer.Add(resubmittedLabel);
 			SubmissionsContainer.Add(gradeLabel);
 			SubmissionsContainer.Add(gradeEntry);
 			SubmissionsContainer.Add(commentLabel);

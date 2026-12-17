@@ -75,6 +75,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="Views\TeacherAssignmentCommentsView.xaml.cs">
+	    <DependentUpon>TeacherAssignmentCommentsView.xaml</DependentUpon>
+	  </Compile>
 	  <Compile Update="Views\StudentModulesDetailView.xaml.cs">
 	    <DependentUpon>StudentModulesDetailView.xaml</DependentUpon>
 	  </Compile>
@@ -90,6 +93,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <MauiXaml Update="Views\TeacherAssignmentCommentsView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Views\StudentAssignmentsView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

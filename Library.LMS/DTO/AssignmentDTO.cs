@@ -20,6 +20,7 @@ namespace Library.LMS.DTO
 		public int AvailablePoints { get; set; }
 		public string? DueDate { get; set; }
 		public List<Submission> Submissions { get; set; } = new List<Submission>();
+		public List<AssignmentComment> Comments { get; set; } = new List<AssignmentComment>();
 
 		public string? Type { get; set; } = "Assignment";
 		public string? Question { get; set; }
@@ -35,6 +36,7 @@ namespace Library.LMS.DTO
 			AvailablePoints = assignment.AvailablePoints;
 			DueDate = assignment.DueDate;
 			Submissions = assignment.Submissions ?? new List<Submission>();
+			Comments = assignment.Comments ?? new List<AssignmentComment>();
 
 			if (assignment is Quiz quiz)
 			{
@@ -55,6 +57,7 @@ namespace Library.LMS.DTO
 			assignment.AvailablePoints = AvailablePoints;
 			assignment.DueDate = DueDate;
 			assignment.Submissions = Submissions ?? new List<Submission>();
+			assignment.Comments = Comments ?? new List<AssignmentComment>();
 			return assignment;
 		}
 	}
