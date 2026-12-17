@@ -35,6 +35,23 @@
 
 			<Label Text="Example: If A=90, then 90-100 is an A" FontSize="12" TextColor="Gray" Margin="0,5,0,0"/>
 
+			<Label Text="Semester Dates" FontSize="16" FontAttributes="Bold" Margin="0,20,0,10"/>
+			<Label x:Name="SemesterNameLabel" FontSize="12" TextColor="Gray"/>
+
+			<HorizontalStackLayout Spacing="10">
+				<Switch x:Name="SemesterDatesSwitch" Toggled="OnSemesterDatesToggled"/>
+				<Label Text="Set semester start and stop dates" VerticalOptions="Center"/>
+			</HorizontalStackLayout>
+
+			<Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+				<Label Grid.Row="0" Grid.Column="0" Text="Start:" VerticalOptions="Center"/>
+				<DatePicker Grid.Row="0" Grid.Column="1" x:Name="SemesterStartPicker"/>
+
+				<Label Grid.Row="1" Grid.Column="0" Text="Stop:" VerticalOptions="Center"/>
+				<DatePicker Grid.Row="1" Grid.Column="1" x:Name="SemesterEndPicker"/>
+			</Grid>
+			<Label x:Name="SemesterErrorLabel" TextColor="Red" IsVisible="False"/>
+
 			<Button Text="Save Settings" Clicked="OnSaveSettingsClicked" Margin="0,20,0,0"/>
 			<Button Text="Reset to Defaults" Clicked="OnResetToDefaultsClicked"/>
 			<Button Text="Go Back" Clicked="GoBackClicked"/>

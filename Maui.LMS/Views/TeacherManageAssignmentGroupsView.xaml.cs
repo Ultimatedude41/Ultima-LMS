@@ -192,6 +192,7 @@ public partial class TeacherManageAssignmentGroupsView : ContentPage
 		if (tuple != null)
 		{
 			tuple.Item1.Assignments.Remove(tuple.Item2);
+			viewModel.Save();
 			RefreshData();
 		}
 	}

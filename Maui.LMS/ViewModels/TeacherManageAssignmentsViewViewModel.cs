@@ -55,11 +55,19 @@ namespace Maui.LMS.ViewModels
 				// Remove assignment from service
 				AssignmentServiceProxy.Current.Assignments.Remove(assignmentToDelete);
 
-				// Remove assignment from its assignment group
-				foreach (var agroup in AGroupServiceProxy.Current.AGroups)
+				// Remove assignment from its assignment group (matched by Id: a group loaded from the API holds its own copy)
+				foreach (var agroup in CurrentCourse.AGroups)
 				{
-					agroup.Assignments.Remove(assignmentToDelete);
+					agroup.Assignments.RemoveAll(a => a.Id == assignmentToDelete.Id);
 				}
+
+				// Remove module links to this assignment, so no empty "ghost" link is left behind
+				foreach (var module in CurrentCourse.Modules)
+				{
+					module.Content.RemoveAll(c => c is AssignPlus link && link.Assignment?.Id == assignmentToDelete.Id);
+				}
+
+				CourseServiceProxy.Current.AddOrUpdate(CurrentCourse);
 			}
 		}
 	}

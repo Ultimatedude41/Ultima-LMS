@@ -67,6 +67,10 @@ public partial class TeacherImportAssignmentsView : ContentPage
 				string pointsStr = parts[2].Trim();
 				string dueDate = parts[3].Trim();
 
+				// Older files have only the first four columns; Type and Question are optional
+				string type = parts.Length > 4 ? parts[4].Trim() : "";
+				string question = parts.Length > 5 ? parts[5].Trim() : "";
+
 				if (!int.TryParse(pointsStr, out int points))
 				{
 					continue;
@@ -74,18 +78,19 @@ public partial class TeacherImportAssignmentsView : ContentPage
 
 				// Check if assignment already exists in this course (by name - idempotent)
 				var existingAssignment = currentCourse.Assignments
-					.FirstOrDefault(a => a.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+					.FirstOrDefault(a => a.Name != null && a.Name.Trim().Equals(name, StringComparison.OrdinalIgnoreCase));
 
 				if (existingAssignment == null)
 				{
 					// Create new assignment
-					var newAssignment = new Assignment
-					{
-						Name = name,
-						Description = description,
-						AvailablePoints = points,
-						DueDate = dueDate
-					};
+					Assignment newAssignment = type.Equals("Quiz", StringComparison.OrdinalIgnoreCase)
+						? new Quiz { Question = question }
+						: new Assignment();
+
+					newAssignment.Name = name;
+					newAssignment.Description = description;
+					newAssignment.AvailablePoints = points;
+					newAssignment.DueDate = dueDate;
 
 					AssignmentServiceProxy.Current.Add(newAssignment);
 					currentCourse.Assignments.Add(newAssignment);
@@ -95,6 +100,11 @@ public partial class TeacherImportAssignmentsView : ContentPage
 				{
 					skippedCount++;
 				}
+			}
+
+			if (addedCount > 0)
+			{
+				CourseServiceProxy.Current.AddOrUpdate(currentCourse);
 			}
 
 			ResultLabel.Text = $"Import complete!\nAdded: {addedCount} assignments\nSkipped: {skippedCount} (already exist)";

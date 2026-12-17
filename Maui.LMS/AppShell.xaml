@@ -89,6 +89,10 @@
         ContentTemplate="{DataTemplate views:TeacherGradeSubmissionsView}"
         Route="TeacherGradeSubmissions" />
 	<ShellContent
+        Title="Teacher Assignment Comments"
+        ContentTemplate="{DataTemplate views:TeacherAssignmentCommentsView}"
+        Route="TeacherAssignmentComments" />
+	<ShellContent
         Title="Teacher Manage Modules"
         ContentTemplate="{DataTemplate views:TeacherManageModulesView}"
         Route="TeacherManageModules" />

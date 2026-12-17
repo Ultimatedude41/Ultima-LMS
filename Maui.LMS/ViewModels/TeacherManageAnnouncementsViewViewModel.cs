@@ -42,7 +42,7 @@ namespace Maui.LMS.ViewModels
 			if (announcementToDelete != null && CurrentCourse != null)
 			{
 				CurrentCourse.Announcements.Remove(announcementToDelete);
-				AnnouncementServiceProxy.Current.Announcements.Remove(announcementToDelete);
+				CourseServiceProxy.Current.AddOrUpdate(CurrentCourse);
 			}
 		}
 	}

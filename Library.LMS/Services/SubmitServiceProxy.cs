@@ -57,11 +57,14 @@ namespace Library.LMS.Services
 		{
 			get
 			{
-				if (Submissions.Any())
-				{
-					return Submissions.Select(s => s.Id).Max() + 1;
-				}
-				return 1;
+				// Ids stay unique across every course: this list plus the submissions the loaded
+				// courses already hold (this list starts empty on every launch)
+				var ids = Submissions.Select(s => s.Id)
+					.Concat(CourseServiceProxy.Current.Courses
+						.SelectMany(c => c.Assignments ?? new List<Assignment>())
+						.SelectMany(a => a.Submissions ?? new List<Submission>())
+						.Select(s => s.Id));
+				return ids.DefaultIfEmpty(0).Max() + 1;
 			}
 		}
 	}

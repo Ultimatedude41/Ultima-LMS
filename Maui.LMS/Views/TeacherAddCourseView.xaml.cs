@@ -19,6 +19,19 @@ public partial class TeacherAddCourseView : ContentPage
 		SectionEntry.Text = string.Empty;
 		DescriptionEditor.Text = string.Empty;
 		SemesterEntry.Text = string.Empty;
+
+		SemesterDatesSwitch.IsToggled = false;
+		SemesterStartPicker.Date = DateTime.Today;
+		SemesterEndPicker.Date = DateTime.Today.AddMonths(4);
+		SemesterStartPicker.IsEnabled = false;
+		SemesterEndPicker.IsEnabled = false;
+		SemesterErrorLabel.IsVisible = false;
+	}
+
+	private void OnSemesterDatesToggled(object sender, ToggledEventArgs e)
+	{
+		SemesterStartPicker.IsEnabled = e.Value;
+		SemesterEndPicker.IsEnabled = e.Value;
 	}
 
 	private void OnCreateCourseClicked(object sender, EventArgs e)
@@ -32,16 +45,26 @@ public partial class TeacherAddCourseView : ContentPage
 			return;
 		}
 
+		if (SemesterDatesSwitch.IsToggled && SemesterEndPicker.Date < SemesterStartPicker.Date)
+		{
+			SemesterErrorLabel.Text = "The stop date can't be before the start date.";
+			SemesterErrorLabel.IsVisible = true;
+			return;
+		}
+		SemesterErrorLabel.IsVisible = false;
+
 		var newCourse = new Course
 		{
 			Code = CodeEntry.Text,
 			Name = NameEntry.Text,
 			Section = SectionEntry.Text,
 			Description = DescriptionEditor.Text,
-			Semester = SemesterEntry.Text
+			Semester = SemesterEntry.Text,
+			SemesterStart = SemesterDatesSwitch.IsToggled ? SemesterStartPicker.Date : null,
+			SemesterEnd = SemesterDatesSwitch.IsToggled ? SemesterEndPicker.Date : null
 		};
 
-		CourseServiceProxy.Current.Add(newCourse);
+		CourseServiceProxy.Current.AddOrUpdate(newCourse);
 
 		Shell.Current.GoToAsync("//TeacherCourseManagement");
 	}

@@ -7,6 +7,7 @@ namespace Maui.LMS.Views;
 [QueryProperty(nameof(AssignmentId), "assignmentId")]
 public partial class TeacherEditAssignmentView : ContentPage
 {
+	private Course currentCourse;
 	private Assignment currentAssignment;
 
 	public int CourseId { get; set; }
@@ -21,7 +22,8 @@ public partial class TeacherEditAssignmentView : ContentPage
 	{
 		base.OnNavigatedTo(args);
 
-		currentAssignment = AssignmentServiceProxy.Current.Assignments.FirstOrDefault(a => a.Id == AssignmentId);
+		currentCourse = CourseServiceProxy.Current.Courses.FirstOrDefault(c => c.Id == CourseId);
+		currentAssignment = currentCourse?.Assignments.FirstOrDefault(a => a.Id == AssignmentId);
 
 		if (currentAssignment != null)
 		{
@@ -85,6 +87,8 @@ public partial class TeacherEditAssignmentView : ContentPage
 				}
 				currentAssignment.Description = DescriptionEditor.Text;
 			}
+
+			CourseServiceProxy.Current.AddOrUpdate(currentCourse);
 		}
 
 		// Navigate back

@@ -34,7 +34,7 @@ public partial class StudentModulesDetailView : ContentPage
 		currentContent = null;
 
 		// Find the specific module first, THEN find content in that module
-		var module = ModuleServiceProxy.Current.Modules.FirstOrDefault(m => m.Id == ModuleId);
+		var module = CourseServiceProxy.Current.Courses.FirstOrDefault(c => c.Id == CourseId)?.Modules.FirstOrDefault(m => m.Id == ModuleId);
 
 		if (module != null)
 		{

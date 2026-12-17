@@ -20,6 +20,12 @@
 				<Button x:Name="OpenFileButton" Text="Open File" Clicked="OnOpenFileClicked"/>
 			</StackLayout>
 
+			<Label Text="Comments" FontSize="16" FontAttributes="Bold" HorizontalOptions="Center" Margin="0,20,0,0"/>
+			<Label Text="Ask the instructor a question or continue the conversation here." FontSize="12" TextColor="Gray" HorizontalOptions="Center"/>
+			<VerticalStackLayout x:Name="CommentsContainer"/>
+			<Editor x:Name="CommentEditor" Placeholder="Write a comment" HeightRequest="80"/>
+			<Button Text="Send Comment" Clicked="OnSendCommentClicked"/>
+
 			<Button Text="Go Back" Clicked="GoBackClicked"/>
 		</VerticalStackLayout>
 	</ScrollView>

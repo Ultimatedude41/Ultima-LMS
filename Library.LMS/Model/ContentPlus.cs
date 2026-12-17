@@ -25,6 +25,13 @@ namespace CLI.LMS.Model
 
 		public override string Display()
 		{
+			if (Assignment is Quiz quiz)
+			{
+				return $"Quiz: {quiz.Name}\n" +
+					   $"Question: {quiz.Question}\n" +
+					   $"Points: {quiz.AvailablePoints}\n" +
+					   $"Due: {quiz.DueDate}";
+			}
 			if (Assignment != null)
 			{
 				return $"Assignment: {Assignment.Name}\n" +
@@ -37,7 +44,7 @@ namespace CLI.LMS.Model
 
 		public override string ToString()
 		{
-			return $"[Assignment] {Name}";
+			return $"[{(Assignment is Quiz ? "Quiz" : "Assignment")}] {Name}";
 		}
 	}
 

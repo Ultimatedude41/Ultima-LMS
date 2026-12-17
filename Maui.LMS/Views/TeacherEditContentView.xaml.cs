@@ -8,6 +8,7 @@ namespace Maui.LMS.Views;
 [QueryProperty(nameof(ContentId), "contentId")]
 public partial class TeacherEditContentView : ContentPage
 {
+	private Course currentCourse;
 	private ContentPlus currentContent;
 
 	public int CourseId { get; set; }
@@ -31,7 +32,8 @@ public partial class TeacherEditContentView : ContentPage
 		PageContentEditor.Text = string.Empty;
 		FilePathEntry.Text = string.Empty;
 
-		var module = ModuleServiceProxy.Current.Modules.FirstOrDefault(m => m.Id == ModuleId);
+		currentCourse = CourseServiceProxy.Current.Courses.FirstOrDefault(c => c.Id == CourseId);
+		var module = currentCourse?.Modules.FirstOrDefault(m => m.Id == ModuleId);
 		currentContent = module?.Content.FirstOrDefault(c => c.Id == ContentId);
 
 		if (currentContent != null)
@@ -83,6 +85,8 @@ public partial class TeacherEditContentView : ContentPage
 			{
 				file.FilePath = FilePathEntry.Text;
 			}
+
+			CourseServiceProxy.Current.AddOrUpdate(currentCourse);
 		}
 
 		Shell.Current.GoToAsync($"//TeacherManageModuleContent?courseId={CourseId}&moduleId={ModuleId}");

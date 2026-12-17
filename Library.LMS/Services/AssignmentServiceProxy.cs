@@ -70,11 +70,11 @@ namespace Library.LMS.Services
 		{
 			get
 			{
-				if (Assignments.Any())
-				{
-					return Assignments.Select(a => a.Id).Max() + 1;
-				}
-				return 1;
+				// Ids stay unique across every course: this list plus whatever the courses loaded from
+				// the API hold (this list starts over each launch, the saved courses keep their Ids)
+				var ids = Assignments.Select(a => a.Id)
+					.Concat(CourseServiceProxy.Current.Courses.SelectMany(c => c.Assignments ?? new List<Assignment>()).Select(a => a.Id));
+				return ids.DefaultIfEmpty(0).Max() + 1;
 			}
 		}
 	}

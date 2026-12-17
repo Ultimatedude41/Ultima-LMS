@@ -7,6 +7,7 @@ namespace Maui.LMS.Views;
 [QueryProperty(nameof(GroupId), "groupId")]
 public partial class TeacherEditAssignmentGroupView : ContentPage
 {
+	private Course currentCourse;
 	private AGroup currentGroup;
 
 	public int CourseId { get; set; }
@@ -21,7 +22,8 @@ public partial class TeacherEditAssignmentGroupView : ContentPage
 	{
 		base.OnNavigatedTo(args);
 
-		currentGroup = AGroupServiceProxy.Current.AGroups.FirstOrDefault(g => g.Id == GroupId);
+		currentCourse = CourseServiceProxy.Current.Courses.FirstOrDefault(c => c.Id == CourseId);
+		currentGroup = currentCourse?.AGroups.FirstOrDefault(g => g.Id == GroupId);
 
 		if (currentGroup != null)
 		{
@@ -47,6 +49,7 @@ public partial class TeacherEditAssignmentGroupView : ContentPage
 		{
 			currentGroup.Name = NameEntry.Text;
 			currentGroup.Weight = weight;
+			CourseServiceProxy.Current.AddOrUpdate(currentCourse);
 		}
 
 		Shell.Current.GoToAsync($"//TeacherManageAssignmentGroups?courseId={CourseId}");

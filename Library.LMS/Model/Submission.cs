@@ -14,6 +14,7 @@ namespace CLI.LMS.Model
 		public int? Grade { get; set; }
 		public string Comment { get; set; }
 		public string FilePath { get; set; }
+		public bool NeedsRegrade { get; set; }   // resubmitted after it was graded
 		public override string ToString()
 		{
 			var gradeStatus = Grade.HasValue ? $"Grade: {Grade}" : "Not Graded";

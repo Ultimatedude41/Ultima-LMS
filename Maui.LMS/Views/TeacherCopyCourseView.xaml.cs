@@ -26,7 +26,20 @@ public partial class TeacherCopyCourseView : ContentPage
 			OriginalCourseLabel.Text = $"Copying: {originalCourse}";
 			SectionEntry.Text = string.Empty;
 			SemesterEntry.Text = string.Empty;
+
+			SemesterDatesSwitch.IsToggled = false;
+			SemesterStartPicker.Date = DateTime.Today;
+			SemesterEndPicker.Date = DateTime.Today.AddMonths(4);
+			SemesterStartPicker.IsEnabled = false;
+			SemesterEndPicker.IsEnabled = false;
+			SemesterErrorLabel.IsVisible = false;
 		}
+	}
+
+	private void OnSemesterDatesToggled(object sender, ToggledEventArgs e)
+	{
+		SemesterStartPicker.IsEnabled = e.Value;
+		SemesterEndPicker.IsEnabled = e.Value;
 	}
 
 	private void OnCopyCourseClicked(object sender, EventArgs e)
@@ -39,6 +52,14 @@ public partial class TeacherCopyCourseView : ContentPage
 
 		if (originalCourse == null) return;
 
+		if (SemesterDatesSwitch.IsToggled && SemesterEndPicker.Date < SemesterStartPicker.Date)
+		{
+			SemesterErrorLabel.Text = "The stop date can't be before the start date.";
+			SemesterErrorLabel.IsVisible = true;
+			return;
+		}
+		SemesterErrorLabel.IsVisible = false;
+
 		// Create new course with updated section and semester
 		var newCourse = new Course
 		{
@@ -46,32 +67,35 @@ public partial class TeacherCopyCourseView : ContentPage
 			Name = originalCourse.Name,
 			Section = SectionEntry.Text,
 			Description = originalCourse.Description,
-			Semester = SemesterEntry.Text
+			Semester = SemesterEntry.Text,
+			SemesterStart = SemesterDatesSwitch.IsToggled ? SemesterStartPicker.Date : null,
+			SemesterEnd = SemesterDatesSwitch.IsToggled ? SemesterEndPicker.Date : null
 		};
 
-		// Add to service
-		CourseServiceProxy.Current.Add(newCourse);
-
-		// Copy assignments (without submissions)
+		// Copy assignments (without submissions), remembering which copy belongs to which original
+		var copiedAssignments = new Dictionary<int, Assignment>();
 		foreach (var assignment in originalCourse.Assignments)
 		{
-			var newAssignment = new Assignment
-			{
-				Name = assignment.Name,
-				Description = assignment.Description,
-				AvailablePoints = assignment.AvailablePoints,
-				DueDate = assignment.DueDate
-			};
+			// a quiz stays a quiz (and keeps its question)
+			Assignment newAssignment = assignment is Quiz quiz
+				? new Quiz { Question = quiz.Question }
+				: new Assignment();
+
+			newAssignment.Name = assignment.Name;
+			newAssignment.Description = assignment.Description;
+			newAssignment.AvailablePoints = assignment.AvailablePoints;
+			newAssignment.DueDate = assignment.DueDate;
 
 			AssignmentServiceProxy.Current.Add(newAssignment);
 			newCourse.Assignments.Add(newAssignment);
+			copiedAssignments[assignment.Id] = newAssignment;
 		}
 
-		// Copy modules and content
+		// Copy modules and content (Ids only need to be unique inside the new course)
+		var nextContentId = 1;
 		foreach (var module in originalCourse.Modules)
 		{
-			var newModule = new Module();
-			ModuleServiceProxy.Current.Add(newModule);
+			var newModule = new Module { Id = newCourse.Modules.Count + 1 };
 
 			// Copy content
 			foreach (var content in module.Content)
@@ -96,8 +120,12 @@ public partial class TeacherCopyCourseView : ContentPage
 				}
 				else if (content is AssignPlus assignPlus)
 				{
-					// Find the copied assignment by name
-					var copiedAssignment = newCourse.Assignments.FirstOrDefault(a => a.Name == assignPlus.Assignment.Name);
+					// Link to the copy of the same assignment (by Id, so same-named assignments can't get mixed up)
+					Assignment copiedAssignment = null;
+					if (assignPlus.Assignment != null)
+					{
+						copiedAssignments.TryGetValue(assignPlus.Assignment.Id, out copiedAssignment);
+					}
 					if (copiedAssignment != null)
 					{
 						newContent = new AssignPlus
@@ -110,6 +138,7 @@ public partial class TeacherCopyCourseView : ContentPage
 
 				if (newContent != null)
 				{
+					newContent.Id = nextContentId++;
 					newModule.Content.Add(newContent);
 				}
 			}
@@ -131,7 +160,8 @@ public partial class TeacherCopyCourseView : ContentPage
 			// Link copied assignments to the new group
 			foreach (var assignment in agroup.Assignments)
 			{
-				var copiedAssignment = newCourse.Assignments.FirstOrDefault(a => a.Name == assignment.Name);
+				// same copy the assignment got above (matched by Id, so same-named assignments can't get mixed up)
+				copiedAssignments.TryGetValue(assignment.Id, out var copiedAssignment);
 				if (copiedAssignment != null)
 				{
 					newAGroup.Assignments.Add(copiedAssignment);
@@ -140,6 +170,9 @@ public partial class TeacherCopyCourseView : ContentPage
 
 			newCourse.AGroups.Add(newAGroup);
 		}
+
+		// Save the finished copy (course, assignments, modules and groups) in one go
+		CourseServiceProxy.Current.AddOrUpdate(newCourse);
 
 		// Navigate back
 		Shell.Current.GoToAsync("//TeacherCourseManagement");
