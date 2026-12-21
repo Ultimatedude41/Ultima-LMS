@@ -29,7 +29,7 @@ namespace Maui.LMS.ViewModels
 		{
 			get
 			{
-				return ModuleServiceProxy.Current.Modules.FirstOrDefault(m => m.Id == moduleId);
+				return CurrentCourse?.Modules.FirstOrDefault(m => m.Id == moduleId);
 			}
 		}
 
@@ -52,6 +52,7 @@ namespace Maui.LMS.ViewModels
 			if (contentToDelete != null && CurrentModule != null)
 			{
 				CurrentModule.Content.Remove(contentToDelete);
+				CourseServiceProxy.Current.AddOrUpdate(CurrentCourse);
 			}
 		}
 	}

@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using CLI.LMS.Model;
-using CLI.LMS.Model.Plus;
-using Library.LMS.Model;
 using Library.LMS.Services;
 
 namespace MyApp

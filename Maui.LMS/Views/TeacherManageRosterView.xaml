@@ -7,7 +7,9 @@
 		<VerticalStackLayout>
 			<Label x:Name="CourseNameLabel" VerticalOptions="Center" HorizontalOptions="Center" FontSize="18"/>
 
-			<Label Text="Students in Course" VerticalOptions="Center" HorizontalOptions="Center" FontSize="16"/>
+		<SearchBar x:Name="RosterSearchBar" Placeholder="Search students by name or code" TextChanged="OnSearchTextChanged" />
+
+		<Label Text="Students in Course" VerticalOptions="Center" HorizontalOptions="Center" FontSize="16"/>
 			<Label x:Name="NoEnrolledLabel" Text="No students enrolled yet" VerticalOptions="Center" HorizontalOptions="Center" IsVisible="False"/>
 			<ListView x:Name="EnrolledListView" ItemsSource="{Binding EnrolledStudents}">
 				<ListView.ItemTemplate>

@@ -29,7 +29,7 @@ namespace Maui.LMS.ViewModels
 		{
 			get
 			{
-				return AssignmentServiceProxy.Current.Assignments.FirstOrDefault(a => a.Id == assignmentId);
+				return CurrentCourse?.Assignments.FirstOrDefault(a => a.Id == assignmentId);
 			}
 		}
 
@@ -37,13 +37,20 @@ namespace Maui.LMS.ViewModels
 		{
 			get
 			{
-				return CurrentAssignment?.Submissions ?? new List<Submission>();
+				// Only students still enrolled: an unenrolled student's work is kept, just not shown here
+				var enrolledIds = CurrentCourse?.Students.Select(s => s.Id).ToHashSet() ?? new HashSet<int>();
+				return CurrentAssignment?.Submissions.Where(s => enrolledIds.Contains(s.StudentId)).ToList() ?? new List<Submission>();
 			}
 		}
 
 		public Student GetStudent(int studentId)
 		{
 			return StudentServiceProxy.Current.Students.FirstOrDefault(s => s.Id == studentId);
+		}
+
+		public void Save()
+		{
+			CourseServiceProxy.Current.AddOrUpdate(CurrentCourse);
 		}
 	}
 }

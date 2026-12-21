@@ -36,13 +36,18 @@ namespace Maui.LMS.ViewModels
 			return (group as AGroup)?.Id ?? 0;
 		}
 
+		public void Save()
+		{
+			CourseServiceProxy.Current.AddOrUpdate(CurrentCourse);
+		}
+
 		public void DeleteGroup(object group)
 		{
 			var groupToDelete = group as AGroup;
 			if (groupToDelete != null && CurrentCourse != null)
 			{
 				CurrentCourse.AGroups.Remove(groupToDelete);
-				AGroupServiceProxy.Current.AGroups.Remove(groupToDelete);
+				CourseServiceProxy.Current.AddOrUpdate(CurrentCourse);
 			}
 		}
 	}

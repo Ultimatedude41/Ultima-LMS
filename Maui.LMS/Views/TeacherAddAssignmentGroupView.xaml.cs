@@ -46,6 +46,7 @@ public partial class TeacherAddAssignmentGroupView : ContentPage
 		if (course != null)
 		{
 			course.AGroups.Add(newGroup);
+			CourseServiceProxy.Current.AddOrUpdate(course);
 		}
 
 		Shell.Current.GoToAsync($"//TeacherManageAssignmentGroups?courseId={CourseId}");

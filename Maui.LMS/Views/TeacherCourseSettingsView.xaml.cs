@@ -60,6 +60,9 @@ public partial class TeacherCourseSettingsView : ContentPage
 		currentCourse.GradeRangeC = cGrade;
 		currentCourse.GradeRangeD = dGrade;
 
+		// Persist settings via API-backed proxy
+		CourseServiceProxy.Current.AddOrUpdate(currentCourse);
+
 		// Navigate back
 		Shell.Current.GoToAsync($"//TeacherCourseDetail?courseId={CourseId}");
 	}

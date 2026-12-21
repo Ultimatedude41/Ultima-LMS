@@ -38,12 +38,11 @@ public partial class TeacherAddAnnouncementView : ContentPage
 				PostDate = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
 			};
 
-			AnnouncementServiceProxy.Current.Add(newAnnouncement);
-
 			var course = CourseServiceProxy.Current.Courses.FirstOrDefault(c => c.Id == CourseId);
 			if (course != null)
 			{
 				course.Announcements.Add(newAnnouncement);
+				CourseServiceProxy.Current.AddOrUpdate(course);
 			}
 
 			Shell.Current.GoToAsync($"//TeacherManageAnnouncements?courseId={CourseId}");

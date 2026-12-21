@@ -41,7 +41,7 @@ public partial class TeacherAddCourseView : ContentPage
 			Semester = SemesterEntry.Text
 		};
 
-		CourseServiceProxy.Current.Add(newCourse);
+		CourseServiceProxy.Current.AddOrUpdate(newCourse);
 
 		Shell.Current.GoToAsync("//TeacherCourseManagement");
 	}

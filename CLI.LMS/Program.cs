@@ -1,6 +1,5 @@
 ﻿using System;
 using CLI.LMS.Model;
-using CLI.LMS.Model.Plus;
 using Library.LMS.Services;
 
 namespace MyApp

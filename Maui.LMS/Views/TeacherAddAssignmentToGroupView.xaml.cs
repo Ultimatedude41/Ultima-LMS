@@ -48,6 +48,7 @@ public partial class TeacherAddAssignmentToGroupView : ContentPage
 		if (assignment != null && viewModel.CurrentGroup != null)
 		{
 			viewModel.CurrentGroup.Assignments.Add(assignment);
+			viewModel.Save();
 		}
 
 		Shell.Current.GoToAsync($"//TeacherManageAssignmentGroups?courseId={CourseId}");

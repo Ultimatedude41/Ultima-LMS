@@ -92,7 +92,7 @@ public partial class TeacherCourseDetailView : ContentPage
 		try
 		{
 			var csv = new StringBuilder();
-			csv.AppendLine("AssignmentName,Description,AvailablePoints,DueDate");
+			csv.AppendLine("AssignmentName,Description,AvailablePoints,DueDate,Type,Question");
 
 			foreach (var assignment in currentCourse.Assignments)
 			{
@@ -103,7 +103,12 @@ public partial class TeacherCourseDetailView : ContentPage
 					description = $"\"{description}\"";
 				}
 
-				csv.AppendLine($"{assignment.Name},{description},{assignment.AvailablePoints},{assignment.DueDate}");
+				// Type and Question are extra columns at the end, so a quiz survives an export/import
+				string type = assignment is Quiz ? "Quiz" : "Assignment";
+				string question = (assignment as Quiz)?.Question ?? "";
+				question = question.Replace("\r\n", " ").Replace("\n", " ").Replace("\r", " ");
+
+				csv.AppendLine($"{EscapeCsv(assignment.Name)},{description},{assignment.AvailablePoints},{assignment.DueDate},{type},{EscapeCsv(question)}");
 			}
 
 			string fileName = $"{currentCourse.Code}_{currentCourse.Section}_Assignments.csv";
@@ -118,6 +123,16 @@ public partial class TeacherCourseDetailView : ContentPage
 		{
 			System.Diagnostics.Debug.WriteLine($"Export assignments error: {ex.Message}");
 		}
+	}
+
+	private static string EscapeCsv(string value)
+	{
+		value ??= "";
+		if (value.Contains(",") || value.Contains("\""))
+		{
+			return $"\"{value.Replace("\"", "\"\"")}\"";
+		}
+		return value;
 	}
 
 	private void OnImportAssignmentsClicked(object sender, EventArgs e)
@@ -149,7 +164,7 @@ public partial class TeacherCourseDetailView : ContentPage
 			csv.Append("StudentCode,StudentName");
 			foreach (var assignment in currentCourse.Assignments)
 			{
-				csv.Append($",{assignment.Name}");
+				csv.Append($",{EscapeCsv(assignment.Name)}");
 			}
 			csv.AppendLine();
 
@@ -162,14 +177,14 @@ public partial class TeacherCourseDetailView : ContentPage
 			// Build data rows: one row per student
 			foreach (var student in enrolledStudents)
 			{
-				csv.Append($"{student.Code},{student.Name}");
+				csv.Append($"{EscapeCsv(student.Code)},{EscapeCsv(student.Name)}");
 
 				// Add grade for each assignment
 				foreach (var assignment in currentCourse.Assignments)
 				{
 					var submission = assignment.Submissions.FirstOrDefault(s => s.StudentId == student.Id);
 
-					if (submission != null && submission.Grade.HasValue)
+					if (submission != null && submission.Grade.HasValue && assignment.AvailablePoints > 0)
 					{
 						// Calculate percentage
 						double percentage = (submission.Grade.Value / (double)assignment.AvailablePoints) * 100;

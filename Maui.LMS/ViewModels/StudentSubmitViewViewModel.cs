@@ -38,7 +38,7 @@ namespace Maui.LMS.ViewModels
 		{
 			get
 			{
-				return AssignmentServiceProxy.Current.Assignments.FirstOrDefault(a => a.Id == assignmentId);
+				return CurrentCourse?.Assignments.FirstOrDefault(a => a.Id == assignmentId);
 			}
 		}
 
@@ -177,6 +177,8 @@ namespace Maui.LMS.ViewModels
 				SubmitServiceProxy.Current.Add(newSubmission);
 				CurrentAssignment.Submissions.Add(newSubmission);
 			}
+
+			CourseServiceProxy.Current.AddOrUpdate(CurrentCourse);
 		}
 	}
 }

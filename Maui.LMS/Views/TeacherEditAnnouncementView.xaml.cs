@@ -8,6 +8,7 @@ namespace Maui.LMS.Views;
 public partial class TeacherEditAnnouncementView : ContentPage
 {
 	private Announcement currentAnnouncement;
+	private Course currentCourse;
 
 	public int CourseId { get; set; }
 	public int AnnouncementId { get; set; }
@@ -21,7 +22,8 @@ public partial class TeacherEditAnnouncementView : ContentPage
 	{
 		base.OnNavigatedTo(args);
 
-		currentAnnouncement = AnnouncementServiceProxy.Current.Announcements.FirstOrDefault(a => a.Id == AnnouncementId);
+		currentCourse = CourseServiceProxy.Current.Courses.FirstOrDefault(c => c.Id == CourseId);
+		currentAnnouncement = currentCourse?.Announcements.FirstOrDefault(a => a.Id == AnnouncementId);
 
 		if (currentAnnouncement != null)
 		{
@@ -42,6 +44,7 @@ public partial class TeacherEditAnnouncementView : ContentPage
 		{
 			currentAnnouncement.Title = TitleEntry.Text;
 			currentAnnouncement.Message = MessageEditor.Text;
+			CourseServiceProxy.Current.AddOrUpdate(currentCourse);
 		}
 
 		Shell.Current.GoToAsync($"//TeacherManageAnnouncements?courseId={CourseId}");
