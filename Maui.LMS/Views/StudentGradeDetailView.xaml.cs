@@ -28,6 +28,7 @@ public partial class StudentGradeDetailView : ContentPage
 		FilePathLabel.Text = string.Empty;
 		FileContentLabel.Text = string.Empty;
 		FileContentLabel.IsVisible = false;
+		CommentEditor.Text = string.Empty;
 
 		var assignment = CourseServiceProxy.Current.Courses.FirstOrDefault(c => c.Id == CourseId)?.Assignments.FirstOrDefault(a => a.Id == AssignmentId);
 		currentSubmission = assignment?.Submissions.FirstOrDefault(s => s.StudentId == StudentId);
@@ -40,7 +41,9 @@ public partial class StudentGradeDetailView : ContentPage
 			{
 				if (currentSubmission.Grade.HasValue)
 				{
-					GradeLabel.Text = $"Grade: {currentSubmission.Grade}/{assignment.AvailablePoints}";
+					GradeLabel.Text = currentSubmission.NeedsRegrade
+						? $"Previous grade: {currentSubmission.Grade}/{assignment.AvailablePoints} - resubmitted, waiting for your instructor to regrade"
+						: $"Grade: {currentSubmission.Grade}/{assignment.AvailablePoints}";
 				}
 				else
 				{
@@ -82,6 +85,54 @@ public partial class StudentGradeDetailView : ContentPage
 				SubmissionContentLabel.Text = "";
 			}
 		}
+
+		LoadComments(assignment);
+	}
+
+	private void LoadComments(Assignment assignment)
+	{
+		CommentsContainer.Clear();
+
+		var comments = assignment?.Comments?.Where(c => c.StudentId == StudentId).OrderBy(c => c.Id).ToList();
+		if (comments == null || comments.Count == 0)
+		{
+			CommentsContainer.Add(new Label { Text = "No comments yet.", TextColor = Colors.Gray, HorizontalOptions = LayoutOptions.Center });
+			return;
+		}
+
+		foreach (var comment in comments)
+		{
+			bool fromInstructor = comment.AuthorRole == "Instructor";
+
+			CommentsContainer.Add(new Label
+			{
+				Text = $"{(fromInstructor ? "Instructor" : "You")} - {comment.Date}",
+				FontSize = 12,
+				FontAttributes = FontAttributes.Bold,
+				TextColor = fromInstructor ? Colors.SteelBlue : Colors.Gray,
+				HorizontalOptions = LayoutOptions.Center,
+				Margin = new Thickness(0, 8, 0, 0)
+			});
+			CommentsContainer.Add(new Label { Text = comment.Text, HorizontalOptions = LayoutOptions.Center });
+		}
+	}
+
+	private void OnSendCommentClicked(object sender, EventArgs e)
+	{
+		if (string.IsNullOrWhiteSpace(CommentEditor.Text)) return;
+
+		var course = CourseServiceProxy.Current.Courses.FirstOrDefault(c => c.Id == CourseId);
+		var assignment = course?.Assignments.FirstOrDefault(a => a.Id == AssignmentId);
+		var student = StudentServiceProxy.Current.Students.FirstOrDefault(s => s.Id == StudentId);
+		if (course == null || assignment == null || student == null) return;
+
+		assignment.AddComment(StudentId, "Student", StudentId, student.Name, CommentEditor.Text.Trim());
+		CourseServiceProxy.Current.AddOrUpdate(course);
+
+		CommentEditor.Text = string.Empty;
+
+		// saving replaces the cached course with the server's copy, so look the assignment up again
+		LoadComments(CourseServiceProxy.Current.Courses.FirstOrDefault(c => c.Id == CourseId)?.Assignments.FirstOrDefault(a => a.Id == AssignmentId));
 	}
 
 	private bool IsTextFile(string filePath)

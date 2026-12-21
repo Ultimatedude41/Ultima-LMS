@@ -27,7 +27,7 @@ public partial class TeacherCourseDetailView : ContentPage
 		if (currentCourse != null)
 		{
 			var studentCount = currentCourse.Students?.Count ?? 0;
-			CourseNameLabel.Text = $"{currentCourse.Name} ({currentCourse.Semester})";
+			CourseNameLabel.Text = $"{currentCourse.Name} ({currentCourse.SemesterDisplay})";
 		}
 	}
 

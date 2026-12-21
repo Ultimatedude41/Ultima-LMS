@@ -4,8 +4,8 @@ using System.Text;
 
 namespace CLI.LMS.Model
 {
-    public class Course
-    {
+	public class Course
+	{
 		private int id;
 		public int Id
 		{
@@ -32,6 +32,8 @@ namespace CLI.LMS.Model
 		public double GradeRangeB { get; set; } = 80;
 		public double GradeRangeC { get; set; } = 70;
 		public double GradeRangeD { get; set; } = 60;
+		public DateTime? SemesterStart { get; set; }
+		public DateTime? SemesterEnd { get; set; }
 		public List<Module> Modules { get; set; } = new List<Module>();
 		public List<Assignment> Assignments { get; set; } = new List<Assignment>();
 		public List<Student> Students { get; set; } = new List<Student>();
@@ -44,6 +46,19 @@ namespace CLI.LMS.Model
 		}
 
 		public string Display => ToString() ?? string.Empty;
+
+		// "Fall 2026 [2026-08-24 to 2026-12-12]", or just the semester name when no dates are set
+		public string SemesterDisplay
+		{
+			get
+			{
+				if (SemesterStart.HasValue && SemesterEnd.HasValue)
+				{
+					return $"{Semester} [{SemesterStart.Value:yyyy-MM-dd} to {SemesterEnd.Value:yyyy-MM-dd}]";
+				}
+				return Semester;
+			}
+		}
 
 		public Course()
 		{

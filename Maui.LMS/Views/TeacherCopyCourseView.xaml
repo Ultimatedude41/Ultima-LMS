@@ -14,6 +14,21 @@
 			<Label Text="New Semester:"/>
 			<Entry x:Name="SemesterEntry" Placeholder="e.g., Spring 2026"/>
 
+			<Label Text="Semester Dates (optional):" FontAttributes="Bold" Margin="0,10,0,0"/>
+			<HorizontalStackLayout Spacing="10">
+				<Switch x:Name="SemesterDatesSwitch" Toggled="OnSemesterDatesToggled"/>
+				<Label Text="Set semester start and stop dates" VerticalOptions="Center"/>
+			</HorizontalStackLayout>
+
+			<Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+				<Label Grid.Row="0" Grid.Column="0" Text="Start:" VerticalOptions="Center"/>
+				<DatePicker Grid.Row="0" Grid.Column="1" x:Name="SemesterStartPicker"/>
+
+				<Label Grid.Row="1" Grid.Column="0" Text="Stop:" VerticalOptions="Center"/>
+				<DatePicker Grid.Row="1" Grid.Column="1" x:Name="SemesterEndPicker"/>
+			</Grid>
+			<Label x:Name="SemesterErrorLabel" TextColor="Red" IsVisible="False"/>
+
 			<Label Text="This will copy:"/>
 			<Label Text="✓ Course structure (code, name, description)"/>
 			<Label Text="✓ All assignments (without submissions)"/>

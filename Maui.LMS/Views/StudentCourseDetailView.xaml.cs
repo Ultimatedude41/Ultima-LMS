@@ -27,7 +27,7 @@ public partial class StudentCourseDetailView : ContentPage
 
 		if (currentCourse != null)
 		{
-			CourseNameLabel.Text = $"[{currentCourse.Code}] {currentCourse.Name} ({currentCourse.Section}) - {currentCourse.Semester}";
+			CourseNameLabel.Text = $"[{currentCourse.Code}] {currentCourse.Name} ({currentCourse.Section}) - {currentCourse.SemesterDisplay}";
 			LetterGradeLabel.Text = $"Current Grade: {CalculateLetterGrade()}";
 
 			LoadAnnouncements();

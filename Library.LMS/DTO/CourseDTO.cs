@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using CLI.LMS.Model;
+using Library.LMS.DTO;
 
 namespace Library.LMS.DTO
 {
@@ -24,6 +25,8 @@ namespace Library.LMS.DTO
 		public double GradeRangeB { get; set; } = 80;
 		public double GradeRangeC { get; set; } = 70;
 		public double GradeRangeD { get; set; } = 60;
+		public DateTime? SemesterStart { get; set; }
+		public DateTime? SemesterEnd { get; set; }
 
 		public List<ModuleDTO> Modules { get; set; } = new List<ModuleDTO>();
 		public List<AssignmentDTO> Assignments { get; set; } = new List<AssignmentDTO>();
@@ -46,6 +49,8 @@ namespace Library.LMS.DTO
 			GradeRangeB = course.GradeRangeB;
 			GradeRangeC = course.GradeRangeC;
 			GradeRangeD = course.GradeRangeD;
+			SemesterStart = course.SemesterStart;
+			SemesterEnd = course.SemesterEnd;
 
 			Modules = course.Modules?.Select(m => new ModuleDTO(m)).ToList() ?? new List<ModuleDTO>();
 			Assignments = course.Assignments?.Select(a => new AssignmentDTO(a)).ToList() ?? new List<AssignmentDTO>();
@@ -70,6 +75,8 @@ namespace Library.LMS.DTO
 				GradeRangeB = GradeRangeB,
 				GradeRangeC = GradeRangeC,
 				GradeRangeD = GradeRangeD,
+				SemesterStart = SemesterStart,
+				SemesterEnd = SemesterEnd,
 
 				// module assignment links are re-matched to this course's own assignments
 				Modules = Modules?.Select(m => m.ToModel(assignments)).ToList() ?? new List<Module>(),

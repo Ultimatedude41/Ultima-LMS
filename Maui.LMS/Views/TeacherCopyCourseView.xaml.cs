@@ -26,7 +26,20 @@ public partial class TeacherCopyCourseView : ContentPage
 			OriginalCourseLabel.Text = $"Copying: {originalCourse}";
 			SectionEntry.Text = string.Empty;
 			SemesterEntry.Text = string.Empty;
+
+			SemesterDatesSwitch.IsToggled = false;
+			SemesterStartPicker.Date = DateTime.Today;
+			SemesterEndPicker.Date = DateTime.Today.AddMonths(4);
+			SemesterStartPicker.IsEnabled = false;
+			SemesterEndPicker.IsEnabled = false;
+			SemesterErrorLabel.IsVisible = false;
 		}
+	}
+
+	private void OnSemesterDatesToggled(object sender, ToggledEventArgs e)
+	{
+		SemesterStartPicker.IsEnabled = e.Value;
+		SemesterEndPicker.IsEnabled = e.Value;
 	}
 
 	private void OnCopyCourseClicked(object sender, EventArgs e)
@@ -39,6 +52,14 @@ public partial class TeacherCopyCourseView : ContentPage
 
 		if (originalCourse == null) return;
 
+		if (SemesterDatesSwitch.IsToggled && SemesterEndPicker.Date < SemesterStartPicker.Date)
+		{
+			SemesterErrorLabel.Text = "The stop date can't be before the start date.";
+			SemesterErrorLabel.IsVisible = true;
+			return;
+		}
+		SemesterErrorLabel.IsVisible = false;
+
 		// Create new course with updated section and semester
 		var newCourse = new Course
 		{
@@ -46,7 +67,9 @@ public partial class TeacherCopyCourseView : ContentPage
 			Name = originalCourse.Name,
 			Section = SectionEntry.Text,
 			Description = originalCourse.Description,
-			Semester = SemesterEntry.Text
+			Semester = SemesterEntry.Text,
+			SemesterStart = SemesterDatesSwitch.IsToggled ? SemesterStartPicker.Date : null,
+			SemesterEnd = SemesterDatesSwitch.IsToggled ? SemesterEndPicker.Date : null
 		};
 
 		// Copy assignments (without submissions), remembering which copy belongs to which original

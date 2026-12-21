@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using CLI.LMS.Model;
 using Library.LMS.Services;
@@ -160,8 +161,11 @@ namespace Maui.LMS.ViewModels
 				existingSubmission.Content = content;
 				existingSubmission.FilePath = filePath;
 				existingSubmission.SubmissionDate = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-				existingSubmission.Grade = null;
-				existingSubmission.Comment = null;
+				// keep the old grade and feedback until the teacher regrades, but flag it for review
+				if (existingSubmission.Grade.HasValue)
+				{
+					existingSubmission.NeedsRegrade = true;
+				}
 			}
 			else
 			{
@@ -178,6 +182,25 @@ namespace Maui.LMS.ViewModels
 				CurrentAssignment.Submissions.Add(newSubmission);
 			}
 
+			CourseServiceProxy.Current.AddOrUpdate(CurrentCourse);
+		}
+
+		// This student's private conversation with the instructor on this assignment
+		public List<AssignmentComment> Comments
+		{
+			get
+			{
+				return CurrentAssignment?.Comments?.Where(c => c.StudentId == studentId).OrderBy(c => c.Id).ToList()
+					?? new List<AssignmentComment>();
+			}
+		}
+
+		public void AddComment(string text)
+		{
+			if (string.IsNullOrWhiteSpace(text) || CurrentAssignment == null || CurrentStudent == null)
+				return;
+
+			CurrentAssignment.AddComment(studentId, "Student", studentId, CurrentStudent.Name, text.Trim());
 			CourseServiceProxy.Current.AddOrUpdate(CurrentCourse);
 		}
 	}

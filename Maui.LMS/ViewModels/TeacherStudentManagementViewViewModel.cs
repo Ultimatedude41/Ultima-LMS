@@ -26,7 +26,7 @@ namespace Maui.LMS.ViewModels
 			var studentToDelete = student as Student;
 			if (studentToDelete != null)
 			{
-				// Remove the student, and all of their submissions, from every course, then save each
+				// Remove the student, and all of their submissions and conversation comments, from every course, then save each
 				// course that changed. (Matched by Id: courses loaded from the API hold their own copies.)
 				// ToList: saving replaces the cached course, so don't loop over the live list.
 				foreach (var course in CourseServiceProxy.Current.Courses.ToList())
@@ -36,6 +36,11 @@ namespace Maui.LMS.ViewModels
 					foreach (var assignment in course.Assignments)
 					{
 						if (assignment.Submissions.RemoveAll(s => s.StudentId == studentToDelete.Id) > 0)
+						{
+							changed = true;
+						}
+
+						if (assignment.Comments != null && assignment.Comments.RemoveAll(c => c.StudentId == studentToDelete.Id) > 0)
 						{
 							changed = true;
 						}
