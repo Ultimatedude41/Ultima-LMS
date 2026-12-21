@@ -296,6 +296,11 @@ ServiceFabricBackup/
 *.ldf
 *.ndf
 
+# SQLite database files (created by the API on first run)
+*.db
+*.db-shm
+*.db-wal
+
 # Business Intelligence projects
 *.rdl.data
 *.bim.layout
