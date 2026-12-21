@@ -25,6 +25,10 @@ namespace API.CLI.Enterprise
 						course.Students.RemoveAll(s => s.Id == id);
 					}
 				}
+
+				// save the change: the student's row goes, and the courses lose them from the roster
+				DatabaseStore.Current.DeleteStudent(id);
+				DatabaseStore.Current.SaveCourses(FakeDatabase.Current.CourseDatas);
 			}
 			return student;
 		}
@@ -69,6 +73,27 @@ namespace API.CLI.Enterprise
 			{
 				// ignore any failures syncing course references to keep student save stable
 			}
+
+			// Comments keep a copy of the author's name, so keep that copy in step with a rename
+			foreach (var course in FakeDatabase.Current.CourseDatas)
+			{
+				if (course?.Assignments == null) continue;
+				foreach (var assignment in course.Assignments)
+				{
+					if (assignment?.Comments == null) continue;
+					foreach (var comment in assignment.Comments)
+					{
+						if (comment.AuthorRole == "Student" && comment.AuthorId == student.Id)
+						{
+							comment.AuthorName = student.Name;
+						}
+					}
+				}
+			}
+
+			// save the student, and the courses whose rosters hold their details
+			DatabaseStore.Current.SaveStudent(student);
+			DatabaseStore.Current.SaveCourses(FakeDatabase.Current.CourseDatas);
 
 			return student;
 		}

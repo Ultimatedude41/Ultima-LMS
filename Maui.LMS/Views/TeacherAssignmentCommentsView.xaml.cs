@@ -1,3 +1,4 @@
+using Library.LMS.Services;
 using Maui.LMS.ViewModels;
 
 namespace Maui.LMS.Views;
@@ -87,7 +88,7 @@ public partial class TeacherAssignmentCommentsView : ContentPage
 
 			CommentsContainer.Add(new Label
 			{
-				Text = $"{(fromInstructor ? "You (Instructor)" : comment.AuthorName)} - {comment.Date}",
+				Text = $"{(fromInstructor ? "You (Instructor)" : StudentDisplayName(comment))} - {comment.Date}",
 				FontSize = 12,
 				FontAttributes = FontAttributes.Bold,
 				TextColor = fromInstructor ? Colors.SteelBlue : Colors.Gray,
@@ -95,6 +96,13 @@ public partial class TeacherAssignmentCommentsView : ContentPage
 			});
 			CommentsContainer.Add(new Label { Text = comment.Text });
 		}
+	}
+
+	// A comment keeps the name the student had when it was written, so show their current name when we can find them
+	private static string StudentDisplayName(CLI.LMS.Model.AssignmentComment comment)
+	{
+		var student = StudentServiceProxy.Current.Students.FirstOrDefault(s => s.Id == comment.AuthorId);
+		return student?.Name ?? comment.AuthorName;
 	}
 
 	private void OnCommentStudentChanged(object sender, EventArgs e)

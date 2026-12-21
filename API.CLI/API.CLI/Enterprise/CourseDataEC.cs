@@ -18,12 +18,15 @@ namespace API.CLI.Enterprise
 			if (course != null)
 			{
 				FakeDatabase.Current.CourseDatas.Remove(course);
+				DatabaseStore.Current.DeleteCourse(id);
 			}
 			return course;
 		}
 
 		public Course? AddOrUpdate(Course course)
 		{
+			bool addedStudents = false;
+
 			// Ensure student references inside the course point to the server's student instances
 			if (course.Students != null && course.Students.Any())
 			{
@@ -43,6 +46,7 @@ namespace API.CLI.Enterprise
 							s.Id = FakeDatabase.Current.StudentDatas.Any() ? FakeDatabase.Current.StudentDatas.Select(st => st.Id).Max() + 1 : 1;
 						}
 						FakeDatabase.Current.StudentDatas.Add(s);
+						addedStudents = true;
 						mapped.Add(s);
 					}
 				}
@@ -78,6 +82,14 @@ namespace API.CLI.Enterprise
 
 				FakeDatabase.Current.CourseDatas.Add(course);
 			}
+
+			// save the course, and any students the course brought in
+			DatabaseStore.Current.SaveCourse(course);
+			if (addedStudents)
+			{
+				DatabaseStore.Current.SaveStudents(FakeDatabase.Current.StudentDatas);
+			}
+
 			return course;
 		}
 
